@@ -1,0 +1,13 @@
+diff --git a/action/main.py b/action/main.py
+index 599801202da83fab6aec09b1f6909aea5b184cf8..95466f973c04d749b062afc7e5fc5c17b2055c47 100644
+--- a/action/main.py
++++ b/action/main.py
+@@ -140,7 +140,7 @@ def find_black_version_in_array(array: object) -> str | None:
+     return None
+ 
+ 
+-run([sys.executable, "-m", "venv", str(ENV_PATH)], check=True)
++run([sys.executable, "-m", "venv", str(ENV_PATH)], cwd=ACTION_PATH, check=True)
+ 
+ version_specifier = determine_version_specifier()
+ if JUPYTER:

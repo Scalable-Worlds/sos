@@ -1,0 +1,12 @@
+diff --git a/pydantic/type_adapter.py b/pydantic/type_adapter.py
+index ae7efd13c5ced237ef7264c68713a141d46442ca..ef79eeca672faa6ef73a5f1912db78d314df666a 100644
+--- a/pydantic/type_adapter.py
++++ b/pydantic/type_adapter.py
+@@ -634,6 +634,7 @@ class TypeAdapter(Generic[T]):
+         return self.serializer.to_json(
+             instance,
+             indent=indent,
++            ensure_ascii=ensure_ascii,
+             include=include,
+             exclude=exclude,
+             by_alias=by_alias,

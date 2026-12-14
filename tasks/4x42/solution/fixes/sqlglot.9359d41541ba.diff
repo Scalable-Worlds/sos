@@ -1,0 +1,76 @@
+diff --git a/sqlglot/generators/duckdb.py b/sqlglot/generators/duckdb.py
+index 2aabd74a6e6d799061af92125cfa2c1c89e605e9..e8b5ef9cf0c32dd9b6932a4cfec443ed351a0f20 100644
+--- a/sqlglot/generators/duckdb.py
++++ b/sqlglot/generators/duckdb.py
+@@ -45,6 +45,8 @@ from sqlglot.helper import find_new_name, is_date_unit, seq_get
+ from sqlglot.optimizer.scope import find_all_in_scope
+ from builtins import type as Type
+ 
++_SIMILAR_TO_REGEX_CHARS = frozenset(r"\|*+?{}()[]")
++
+ _CONNECT_BY_ARGS_TO_SKIP = frozenset({"connect", "where", "from_", "with_", "expressions"})
+ 
+ # Regex to detect time zones in timestamps of the form [+|-]TT[:tt]
+@@ -2873,6 +2875,18 @@ class DuckDBGenerator(generator.Generator):
+ 
+         return strposition_sql(self, expression)
+ 
++    def similarto_sql(self, expression: exp.SimilarTo) -> str:
++        pattern = expression.expression.unnest()
++        if (
++            pattern.is_string
++            and not isinstance(expression.parent, exp.Escape)
++            and _SIMILAR_TO_REGEX_CHARS.isdisjoint(pattern.name)
++        ):
++            return self.sql(expression.this.like(pattern))
++
++        self.unsupported("Cannot translate this SIMILAR TO pattern to DuckDB LIKE")
++        return super().similarto_sql(expression)
++
+     def substring_sql(self, expression: exp.Substring) -> str:
+         if expression.args.get("zero_start"):
+             start = expression.args.get("start")
+diff --git a/sqlglot/generators/postgres.py b/sqlglot/generators/postgres.py
+index 956c971649eb93d83ff432b59e015c806e41c1a5..319ab667fb1962d4948caa05f1fa039bd7fd5e06 100644
+--- a/sqlglot/generators/postgres.py
++++ b/sqlglot/generators/postgres.py
+@@ -44,6 +44,8 @@ from sqlglot.generator import unsupported_args
+ from sqlglot.helper import ensure_list, seq_get, to_int
+ 
+ 
++_REGEXP_FULL_MATCH_METACHARS = frozenset(r"\|*+?{}()[].^$%_")
++
+ DATE_DIFF_FACTOR = {
+     "MICROSECOND": " * 1000000",
+     "MILLISECOND": " * 1000",
+@@ -644,6 +646,17 @@ class PostgresGenerator(generator.Generator):
+         self.unsupported("PostgreSQL does not support RESPECT NULLS.")
+         return self.sql(expression.this)
+ 
++    @unsupported_args("options")
++    def regexpfullmatch_sql(self, expression: exp.RegexpFullMatch) -> str:
++        pattern = expression.expression.unnest()
++        if not pattern.is_string or not _REGEXP_FULL_MATCH_METACHARS.isdisjoint(pattern.name):
++            self.unsupported(
++                "Only plain literal REGEXP_FULL_MATCH patterns translate to SIMILAR TO"
++            )
++
++        predicate = exp.SimilarTo(this=expression.this, expression=expression.expression)
++        return self.sql(exp.paren(predicate, copy=False))
++
+     def regexplike_sql(self, expression: exp.RegexpLike) -> str:
+         flag = expression.args.get("flag")
+         if not flag:
+diff --git a/sqlglot/parsers/duckdb.py b/sqlglot/parsers/duckdb.py
+index 88a17c4cc657a6334b569635da0bbb2e66d7e01b..6e341672f3c4f3a957318c8e560b86eec4bc8edf 100644
+--- a/sqlglot/parsers/duckdb.py
++++ b/sqlglot/parsers/duckdb.py
+@@ -156,6 +156,8 @@ class DuckDBParser(parser.Parser):
+         **parser.Parser.RANGE_PARSERS,
+         TokenType.DAMP: binary_range_parser(exp.ArrayOverlaps),
+         TokenType.TILDE: lambda self, this: self._parse_tilde(this),
++        # https://duckdb.org/docs/stable/sql/functions/pattern_matching#similar-to
++        TokenType.SIMILAR_TO: _parse_regexp_full_match,
+     }
+ 
+     EXPONENT = {

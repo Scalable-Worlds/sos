@@ -1,0 +1,22 @@
+diff --git a/pydantic/networks.py b/pydantic/networks.py
+index a33accf22608edcf8d31c02aef482ca8a62b9701..ab590eaa18b400e31640d4b7677d5c275304456c 100644
+--- a/pydantic/networks.py
++++ b/pydantic/networks.py
+@@ -119,7 +119,7 @@ class _BaseUrl:
+     _url: _CoreUrl
+ 
+     def __init__(self, url: str | _CoreUrl | _BaseUrl) -> None:
+-        self._url = _build_type_adapter(self.__class__).validate_python(url)
++        self._url = _build_type_adapter(self.__class__).validate_python(url)._url
+ 
+     @property
+     def scheme(self) -> str:
+@@ -291,7 +291,7 @@ class _BaseMultiHostUrl:
+     _url: _CoreMultiHostUrl
+ 
+     def __init__(self, url: str | _CoreMultiHostUrl | _BaseMultiHostUrl) -> None:
+-        self._url = _build_type_adapter(self.__class__).validate_python(url)
++        self._url = _build_type_adapter(self.__class__).validate_python(url)._url
+ 
+     @property
+     def scheme(self) -> str:

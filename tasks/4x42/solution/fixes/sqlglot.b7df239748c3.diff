@@ -1,0 +1,21 @@
+diff --git a/sqlglot/optimizer/qualify_columns.py b/sqlglot/optimizer/qualify_columns.py
+index a7a0c013585cf5e14c1ede3ffed8008707b2d176..50c6092ada0e29b287fdcabed79a645cfd9f00f6 100644
+--- a/sqlglot/optimizer/qualify_columns.py
++++ b/sqlglot/optimizer/qualify_columns.py
+@@ -710,10 +710,15 @@ def _expand_positional_references(
+ 
+ def _select_by_pos(expression: exp.Selectable, node: exp.Literal) -> exp.Alias:
+     try:
+-        return expression.selects[int(node.this) - 1].assert_is(exp.Alias)
++        select = expression.selects[int(node.this) - 1]
+     except IndexError:
+         raise OptimizeError(f"Unknown output column: {node.name}")
+ 
++    if not isinstance(select, exp.Alias):
++        raise OptimizeError(f"Cannot resolve positional reference {node.name} to {select.sql()}")
++
++    return select
++
+ 
+ def _qualify_comprehensions(scope: Scope, resolver: Resolver) -> None:
+     converted = False

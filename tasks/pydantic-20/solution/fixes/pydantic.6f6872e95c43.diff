@@ -1,0 +1,12 @@
+diff --git a/pydantic/_internal/_discriminated_union.py b/pydantic/_internal/_discriminated_union.py
+index cbb515ea793df3e353109023702b703bed7eab69..f7b80c08b4da2cc2368e6bd864cb27cc0421cd10 100644
+--- a/pydantic/_internal/_discriminated_union.py
++++ b/pydantic/_internal/_discriminated_union.py
+@@ -138,6 +138,7 @@ class _ApplyInferredDiscriminator:
+             custom_error_message=schema.get('custom_error_message'),
+             custom_error_context=schema.get('custom_error_context'),
+             strict=False,
++            from_attributes=True,
+             ref=schema.get('ref'),
+             metadata=schema.get('metadata'),
+             serialization=schema.get('serialization'),

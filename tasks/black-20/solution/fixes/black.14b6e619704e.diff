@@ -1,0 +1,13 @@
+diff --git a/src/black/files.py b/src/black/files.py
+index c0cadbfd890e2e5320dd953750aab4bba1de5d8a..3be1ed9b00f01fcef3dd28f0bfb000685ecf0663 100644
+--- a/src/black/files.py
++++ b/src/black/files.py
+@@ -309,6 +309,8 @@ def _path_is_ignored(
+     for gitignore_path, pattern in gitignore_dict.items():
+         try:
+             relative_path = path.relative_to(gitignore_path).as_posix()
++            if path.is_dir():
++                relative_path = relative_path + "/"
+         except ValueError:
+             break
+         if pattern.match_file(relative_path):

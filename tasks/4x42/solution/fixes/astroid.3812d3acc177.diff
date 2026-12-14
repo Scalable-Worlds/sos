@@ -1,0 +1,60 @@
+diff --git a/astroid/nodes/scoped_nodes/scoped_nodes.py b/astroid/nodes/scoped_nodes/scoped_nodes.py
+index 1cab63cb47152f12757f227c5e53ec2aa5f705ad..08d06779fbe7f7f4274831778f6ae21ad7fb9b5b 100644
+--- a/astroid/nodes/scoped_nodes/scoped_nodes.py
++++ b/astroid/nodes/scoped_nodes/scoped_nodes.py
+@@ -606,11 +606,12 @@ class GeneratorExp(ComprehensionScope):
+     >>> import astroid
+     >>> node = astroid.extract_node('(thing for thing in things if thing)')
+     >>> node
+-    <GeneratorExp l.1 at 0x...>
++    <GeneratorExp.<genexpr> l.1 at 0x...>
+     """
+ 
+     _astroid_fields = ("elt", "generators")
+     _other_other_fields = ("locals",)
++    name = "<genexpr>"
+     elt: NodeNG
+     """The element that forms the output of the expression."""
+ 
+@@ -661,11 +662,12 @@ class DictComp(ComprehensionScope):
+     >>> import astroid
+     >>> node = astroid.extract_node('{k:v for k, v in things if k > v}')
+     >>> node
+-    <DictComp l.1 at 0x...>
++    <DictComp.<dictcomp> l.1 at 0x...>
+     """
+ 
+     _astroid_fields = ("key", "value", "generators")
+     _other_other_fields = ("locals",)
++    name = "<dictcomp>"
+     key: NodeNG
+     """What produces the keys."""
+ 
+@@ -722,11 +724,12 @@ class SetComp(ComprehensionScope):
+     >>> import astroid
+     >>> node = astroid.extract_node('{thing for thing in things if thing}')
+     >>> node
+-    <SetComp l.1 at 0x...>
++    <SetComp.<setcomp> l.1 at 0x...>
+     """
+ 
+     _astroid_fields = ("elt", "generators")
+     _other_other_fields = ("locals",)
++    name = "<setcomp>"
+     elt: NodeNG
+     """The element that forms the output of the expression."""
+ 
+@@ -779,11 +782,12 @@ class ListComp(ComprehensionScope):
+     >>> import astroid
+     >>> node = astroid.extract_node('[thing for thing in things if thing]')
+     >>> node
+-    <ListComp l.1 at 0x...>
++    <ListComp.<listcomp> l.1 at 0x...>
+     """
+ 
+     _astroid_fields = ("elt", "generators")
+     _other_other_fields = ("locals",)
++    name = "<listcomp>"
+ 
+     elt: NodeNG
+     """The element that forms the output of the expression."""

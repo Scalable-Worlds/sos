@@ -1,0 +1,15 @@
+diff --git a/sqlglot/generators/clickhouse.py b/sqlglot/generators/clickhouse.py
+index 039bc9ba3db0a4b8bc9a734d609a8f6ffc500c6b..cb3a2ad5349e94698bbcfb370bfefd1cf213662e 100644
+--- a/sqlglot/generators/clickhouse.py
++++ b/sqlglot/generators/clickhouse.py
+@@ -348,8 +348,8 @@ class ClickHouseGenerator(generator.Generator):
+         exp.JSONPathKey: json_path_key_only_name,
+         exp.JSONPathRoot: lambda *_: "",
+         exp.Length: length_or_char_length_sql,
+-        exp.LogicalAnd: rename_func("min"),
+-        exp.LogicalOr: rename_func("max"),
++        exp.LogicalAnd: lambda self, e: self.func("minOrNull", e.this.neq(0)),
++        exp.LogicalOr: lambda self, e: self.func("maxOrNull", e.this.neq(0)),
+         exp.Map: _map_sql,
+         exp.Median: rename_func("median"),
+         exp.Nullif: rename_func("nullIf"),

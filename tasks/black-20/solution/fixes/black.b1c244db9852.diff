@@ -1,0 +1,15 @@
+diff --git a/src/black/__init__.py b/src/black/__init__.py
+index f886d70647c2aad51877c651dd99a0422ea2e8bc..8d38bb795b9cb07244cc6a42a157512ca00074d6 100644
+--- a/src/black/__init__.py
++++ b/src/black/__init__.py
+@@ -1473,9 +1473,7 @@ def _format_str_once(
+         src_contents.encode("utf-8"), mode, encoding_overwrite="utf-8"
+     )
+ 
+-    src_node = lib2to3_parse(
+-        normalized_contents.lstrip(), target_versions=mode.target_versions
+-    )
++    src_node = lib2to3_parse(normalized_contents, target_versions=mode.target_versions)
+ 
+     dst_blocks: list[LinesBlock] = []
+     if mode.target_versions:

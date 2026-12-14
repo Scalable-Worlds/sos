@@ -1,0 +1,35 @@
+diff --git a/src/blackd/client.py b/src/blackd/client.py
+index c36759a760746f4a3e94f9bb772a1c7e9f089882..50fc6c18f4f0191867bbf52d7fba35add6e260b9 100644
+--- a/src/blackd/client.py
++++ b/src/blackd/client.py
+@@ -41,7 +41,7 @@ def __init__(
+         :param diff: True to enable diff mode.
+             Corresponds to the ``--diff`` CLI option.
+         :param headers: A dictionary of additional custom headers to send with
+-            the request.
++            the request. The body uses the Content-Type charset, defaulting to UTF-8.
+         """
+         self.url = url
+         self.headers = _DEFAULT_HEADERS.copy()
+@@ -64,12 +64,19 @@ def __init__(
+             self.headers["X-Diff"] = "yes"
+ 
+         if headers is not None:
+-            self.headers.update(headers)
++            for name, value in headers.items():
++                if name.lower() == "content-type":
++                    name = "Content-Type"
++                self.headers[name] = value
+ 
+     async def format_code(self, unformatted_code: str) -> str:
+         async with aiohttp.ClientSession() as session:
+             async with session.post(
+-                self.url, headers=self.headers, data=unformatted_code.encode("utf-8")
++                self.url,
++                headers=self.headers,
++                data=aiohttp.payload.StringPayload(
++                    unformatted_code, content_type=self.headers["Content-Type"]
++                ),
+             ) as response:
+                 if response.status == 204:
+                     # Input is already well-formatted

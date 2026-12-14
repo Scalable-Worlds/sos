@@ -1,0 +1,18 @@
+diff --git a/sqlglot/optimizer/optimize_joins.py b/sqlglot/optimizer/optimize_joins.py
+index ebf3cdef2538d389abfbefe86804f6f5ae68caf4..8dcaf02b096c4a365930d26cff12757fa66e07db 100644
+--- a/sqlglot/optimizer/optimize_joins.py
++++ b/sqlglot/optimizer/optimize_joins.py
+@@ -104,7 +104,12 @@ def normalize(expression: E) -> E:
+             join.set("kind", "CROSS")
+ 
+         if join.kind == "CROSS":
+-            join.set("on", None)
++            # SQLite and MySQL allow CROSS JOIN predicates, which must keep filtering rows.
++            on = join.args.get("on")
++            if join.args.get("using") or (on and on != exp.true()):
++                join.set("kind", None)
++            else:
++                join.set("on", None)
+         else:
+             if join.kind in ("INNER", "OUTER"):
+                 join.set("kind", None)

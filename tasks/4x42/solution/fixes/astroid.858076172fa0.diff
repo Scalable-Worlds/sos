@@ -1,0 +1,13 @@
+diff --git a/astroid/interpreter/objectmodel.py b/astroid/interpreter/objectmodel.py
+index aef17ed913239b72b099faa9e31b6c29a309cdda..304da8282210bfd36b27593b8d39c616af7a9d97 100644
+--- a/astroid/interpreter/objectmodel.py
++++ b/astroid/interpreter/objectmodel.py
+@@ -603,7 +603,7 @@ class ClassModel(ObjectModel):
+ 
+     @property
+     def attr___bases__(self):
+-        obj = node_classes.Tuple()
++        obj = node_classes.Tuple(parent=self._instance)
+         context = InferenceContext()
+         elts = list(self._instance._inferred_bases(context))
+         obj.postinit(elts=elts)

@@ -1,0 +1,18 @@
+diff --git a/sqlglot/parsers/presto.py b/sqlglot/parsers/presto.py
+index cfa041235fa03cc7be7c9d4c21b4c0df93fc501a..701f0d19bebe37b5d3d89188668dd298acd07699 100644
+--- a/sqlglot/parsers/presto.py
++++ b/sqlglot/parsers/presto.py
+@@ -133,7 +133,12 @@ class PrestoParser(parser.Parser):
+         "STRPOS": lambda args: exp.StrPosition(
+             this=seq_get(args, 0), substr=seq_get(args, 1), occurrence=seq_get(args, 2)
+         ),
+-        "SLICE": exp.ArraySlice.from_arg_list,
++        "SLICE": lambda args: exp.ArraySlice(
++            this=seq_get(args, 0),
++            start=seq_get(args, 1),
++            end=seq_get(args, 2),
++            is_length=True,
++        ),
+         "TO_CHAR": _build_to_char,
+         "TO_UNIXTIME": exp.TimeToUnix.from_arg_list,
+         "TO_UTF8": lambda args: exp.Encode(

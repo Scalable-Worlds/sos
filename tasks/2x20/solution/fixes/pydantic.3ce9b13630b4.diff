@@ -1,0 +1,22 @@
+diff --git a/pydantic/experimental/pipeline.py b/pydantic/experimental/pipeline.py
+index 9b886db8803999533c9ba03710483d1014f7511a..b96685172eacf84e59f548317a214e5e1aecd140 100644
+--- a/pydantic/experimental/pipeline.py
++++ b/pydantic/experimental/pipeline.py
+@@ -613,13 +613,13 @@ def _apply_constraint(  # noqa: C901
+         else:
+             raise NotImplementedError('Constraining to a specific timezone is not yet supported')
+     elif isinstance(constraint, annotated_types.Interval):
+-        if constraint.ge:
++        if constraint.ge is not None:
+             s = _apply_constraint(s, annotated_types.Ge(constraint.ge))
+-        if constraint.gt:
++        if constraint.gt is not None:
+             s = _apply_constraint(s, annotated_types.Gt(constraint.gt))
+-        if constraint.le:
++        if constraint.le is not None:
+             s = _apply_constraint(s, annotated_types.Le(constraint.le))
+-        if constraint.lt:
++        if constraint.lt is not None:
+             s = _apply_constraint(s, annotated_types.Lt(constraint.lt))
+         assert s is not None
+     elif isinstance(constraint, annotated_types.Predicate):

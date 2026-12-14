@@ -1,0 +1,19 @@
+diff --git a/sqlglot/generators/mysql.py b/sqlglot/generators/mysql.py
+index 9e0ad934854536e5bff8c97bc1b7f6c89fad390d..5b069125663651a67ea903db7898dd867a3ae3ef 100644
+--- a/sqlglot/generators/mysql.py
++++ b/sqlglot/generators/mysql.py
+@@ -149,7 +149,13 @@ class MySQLGenerator(generator.Generator):
+     )
+ 
+     TRANSFORMS = {
+-        **generator.Generator.TRANSFORMS,
++        # The base Postgres-style array operators (@>, <@) don't exist in MySQL, so drop
++        # them to let arraycontainsall_sql / arraycontainedby_sql flag them as unsupported
++        **{
++            k: v
++            for k, v in generator.Generator.TRANSFORMS.items()
++            if k not in {exp.ArrayContainsAll, exp.ArrayContainedBy}
++        },
+         exp.ArrayAgg: rename_func("GROUP_CONCAT"),
+         exp.BitwiseAndAgg: rename_func("BIT_AND"),
+         exp.BitwiseOrAgg: rename_func("BIT_OR"),

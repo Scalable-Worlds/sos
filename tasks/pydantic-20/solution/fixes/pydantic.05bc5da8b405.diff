@@ -1,0 +1,16 @@
+diff --git a/pydantic/_internal/_typing_extra.py b/pydantic/_internal/_typing_extra.py
+index ab6a1397c9411c7c23d4f2fdf924afeabf537b62..d68c792af4c5bcba499d2b01e600fd19bd80945a 100644
+--- a/pydantic/_internal/_typing_extra.py
++++ b/pydantic/_internal/_typing_extra.py
+@@ -294,7 +294,10 @@ def safe_get_annotations(obj: Any) -> dict[str, Any]:
+     if sys.version_info >= (3, 14):
+         return annotationlib.get_annotations(obj, format=annotationlib.Format.FORWARDREF)
+     else:
+-        return getattr(obj, '__annotations__', {})
++        if isinstance(obj, type):
++            return obj.__dict__.get('__annotations__', {})
++        else:
++            return getattr(obj, '__annotations__', {})
+ 
+ 
+ def get_model_type_hints(

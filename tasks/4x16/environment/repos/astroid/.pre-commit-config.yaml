@@ -1,0 +1,99 @@
+ci:
+  skip: [pylint, pyright]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: .github/|tests/testdata
+      - id: end-of-file-fixer
+        exclude: tests/testdata
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: "v0.17.5"
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+  - repo: https://github.com/Pierre-Sassoulas/copyright_notice_precommit
+    rev: 0.1.2
+    hooks:
+      - id: copyright-notice
+        args: ["--notice=script/copyright.txt", "--enforce-all", "--autofix"]
+        exclude: tests/testdata|setup.py
+        types: [python]
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.22.0
+    hooks:
+      - id: pyupgrade
+        exclude: tests/testdata
+        args: [--py311-plus]
+  - repo: https://github.com/Pierre-Sassoulas/black-disable-checker/
+    rev: v1.1.3
+    hooks:
+      - id: black-disable-checker
+        exclude: tests/test_nodes_lineno.py
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.10.1
+    hooks:
+      - id: black
+        args: [--safe, --quiet]
+        exclude: tests/testdata
+  - repo: local
+    hooks:
+      - id: check-newsfragments
+        name: Check newsfragments
+        entry: python3 script/check_newsfragments.py
+        language: system
+        types: [text]
+        files: ^(doc/whatsnew/fragments)
+        exclude: doc/whatsnew/fragments/_.*.rst
+      - id: pylint
+        name: pylint
+        entry: pylint
+        language: system
+        types: [python]
+        args: [
+            "-rn",
+            "-sn",
+            "--rcfile=pylintrc",
+            # "--load-plugins=pylint.extensions.docparams", We're not ready for that
+          ]
+      # We define an additional manual step to allow running pylint
+      # with the proper output for CI.
+      - id: pylint
+        alias: pylint-ci
+        name: pylint
+        entry: pylint
+        language: system
+        types: [python]
+        args: [
+            "-rn",
+            "-sn",
+            "--rcfile=pylintrc",
+            "--output-format=github",
+            # "--load-plugins=pylint.extensions.docparams", We're not ready for that
+          ]
+        stages: [manual]
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        language: python
+        pass_filenames: false
+        require_serial: true
+        additional_dependencies: ["types-typed-ast"]
+  - repo: https://github.com/RobertCraigie/pyright-python
+    rev: v1.1.414
+    hooks:
+      - id: pyright
+        pass_filenames: false
+
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.1
+    hooks:
+      - id: prettier
+        args: [--prose-wrap=always, --print-width=88]
+  - repo: https://github.com/pytest-dev/pyproject-fmt
+    rev: "v2.12.1"
+    hooks:
+      - id: pyproject-fmt

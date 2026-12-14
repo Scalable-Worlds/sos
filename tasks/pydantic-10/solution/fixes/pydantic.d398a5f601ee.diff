@@ -1,0 +1,15 @@
+diff --git a/pydantic/fields.py b/pydantic/fields.py
+index b54e5d05274263d908217ce1af07e839a885fc09..9b15efd8ddf1dafa8b60bdd69ffc3504668747bd 100644
+--- a/pydantic/fields.py
++++ b/pydantic/fields.py
+@@ -524,6 +524,10 @@ class FieldInfo(_repr.Representation):
+                                 **current_js_extra,
+                             }
+                         elif callable(current_js_extra):
++                            # The `callable` is ignored, so we keep the existing `dict`. This needs to be set
++                            # explicitly as `merged_kwargs` is otherwise overridden with `meta._attributes_set`
++                            # (which contains the `callable`) below.
++                            new_js_extra = existing_js_extra
+                             warn(
+                                 'Composing `dict` and `callable` type `json_schema_extra` is not supported. '
+                                 'The `callable` type is being ignored. '

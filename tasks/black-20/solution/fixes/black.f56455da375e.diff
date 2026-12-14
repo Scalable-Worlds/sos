@@ -1,0 +1,14 @@
+diff --git a/src/black/lines.py b/src/black/lines.py
+index 4a2a8270ea6a5a1c9c032435f6b835b2ae02f898..c7cbff7589b8bd896ddcd73b531c43d577b87eeb 100644
+--- a/src/black/lines.py
++++ b/src/black/lines.py
+@@ -277,6 +277,9 @@ def contains_implicit_multiline_string_with_comments(self) -> bool:
+             leaf_list = list(leaf_group_iterator)
+             if len(leaf_list) == 1:
+                 continue
++            if leaf_list[-1] is self.leaves[-1] and any(self.comments.values()):
++                # Joining the line would print its comments after these strings.
++                return True
+             for leaf in leaf_list:
+                 if self.comments_after(leaf):
+                     return True

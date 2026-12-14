@@ -1,0 +1,63 @@
+{
+ "description": "The paper's record-time parameters (set a): per system, model-call latency L (s) and output speed v (tokens/s), fitted on that system's own calls in the paper's runs; the medians of the non-test tool classes (s) and the per-call overhead h (s), shared by every system.",
+ "harness": {
+  "claude-opus-5-5": "Claude Code 2.1.327",
+  "claude-sonnet-5-5": "Claude Code 2.1.327",
+  "claude-haiku-5-5": "Claude Code 2.1.327",
+  "gpt-6.2-sol": "Codex CLI 0.170.0",
+  "gpt-6-astra": "Codex CLI 0.170.0",
+  "gpt-6-luna": "Codex CLI 0.170.0",
+  "gpt-6.1-terra": "Codex CLI 0.170.0",
+  "qwen3.8-flash": "qodercli 1.1.100 via OpenRouter (not supported by sos)"
+ },
+ "model": {
+  "claude-opus-5-5": {
+   "L": 1.1626269677653909,
+   "v": 121.58632253011994
+  },
+  "claude-sonnet-5-5": {
+   "L": 0.4344030683387192,
+   "v": 154.4286733960998
+  },
+  "claude-haiku-5-5": {
+   "L": 0.8819700377937189,
+   "v": 240.20263470937198
+  },
+  "gpt-6.2-sol": {
+   "L": 1.20104105324023,
+   "v": 49.724739787029804
+  },
+  "gpt-6-astra": {
+   "L": 2.319949390912297,
+   "v": 50.58763369014089
+  },
+  "gpt-6-luna": {
+   "L": 0.9889122110719508,
+   "v": 55.58990326137075
+  },
+  "gpt-6.1-terra": {
+   "L": 0.9210157050854633,
+   "v": 55.26770077156385
+  },
+  "qwen3.8-flash": {
+   "L": 1.3908741416129393,
+   "v": 101.11857297886374
+  }
+ },
+ "class_medians": {
+  "shell": 0.07500004768371582,
+  "edit": 0.05800008773803711,
+  "other": 0.06099987030029297,
+  "read": 0.10100007057189941
+ },
+ "h": {
+  "claude-opus-5-5": 0.04821431636810303,
+  "claude-sonnet-5-5": 0.04506947309882552,
+  "claude-haiku-5-5": 0.05647271971851385,
+  "gpt-6.2-sol": 0.05287502706050873,
+  "gpt-6-astra": 0.05662855420793806,
+  "gpt-6-luna": 0.04655557208591037,
+  "gpt-6.1-terra": 0.03607408205668131,
+  "qwen3.8-flash": 0.06907357187832103
+ }
+}

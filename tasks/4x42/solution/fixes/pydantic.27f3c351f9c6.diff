@@ -1,0 +1,14 @@
+diff --git a/pydantic/_internal/_generate_schema.py b/pydantic/_internal/_generate_schema.py
+index 866db4e9a5a5f5247ee45a1954f910d409f4c98b..037774ba0464a17d4b7efc027b09572133b565e4 100644
+--- a/pydantic/_internal/_generate_schema.py
++++ b/pydantic/_internal/_generate_schema.py
+@@ -1098,6 +1098,9 @@ class GenerateSchema:
+     def _generate_schema_inner(self, obj: Any, origin: Any | None = PydanticUndefined) -> core_schema.CoreSchema:
+         if typing_objects.is_self(obj):
+             obj = self._resolve_self_type(obj)
++            # The resolved type can be a parametrized generic (e.g. `GenericDataclass[int]`),
++            # so the origin provided by the caller (computed on `Self`) is stale:
++            origin = get_origin(obj)
+ 
+         origin = origin if origin is not PydanticUndefined else get_origin(obj)
+ 

@@ -1,0 +1,24 @@
+diff --git a/sqlglot/parsers/clickhouse.py b/sqlglot/parsers/clickhouse.py
+index ba4b3d6e366d1d435ff7b9408e135383ff218e85..e7d2d9759be35ce77f4fc28654b4f249d212416d 100644
+--- a/sqlglot/parsers/clickhouse.py
++++ b/sqlglot/parsers/clickhouse.py
+@@ -430,7 +430,7 @@ class ClickHouseParser(parser.Parser):
+         "TUPLE": lambda self: exp.Struct.from_arg_list(self._parse_function_args(alias=True)),
+         "AND": lambda self: self._parse_connector_function(exp.and_),
+         "OR": lambda self: self._parse_connector_function(exp.or_),
+-        "XOR": lambda self: exp.xor(*self._parse_function_args(alias=False)),
++        "XOR": lambda self: self._parse_xor(),
+         "VIEW": lambda self: self.expression(
+             exp.Anonymous(this="view", expressions=[self._parse_select()])
+         ),
+@@ -755,6 +755,10 @@ class ClickHouseParser(parser.Parser):
+ 
+         return join
+ 
++    def _parse_xor(self) -> exp.Expr:
++        args = self._parse_function_args(alias=False)
++        return exp.xor(*args) if args else self.expression(exp.Xor())
++
+     def _parse_function(
+         self,
+         functions: dict[str, t.Callable] | None = None,

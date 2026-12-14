@@ -1,0 +1,13 @@
+diff --git a/pydantic/_internal/_repr.py b/pydantic/_internal/_repr.py
+index 7202f22ee446889bcae391a07503361fbd91ac3c..6730e14ca6fa10505bcc4afe51b3d1c0cfe0585c 100644
+--- a/pydantic/_internal/_repr.py
++++ b/pydantic/_internal/_repr.py
+@@ -93,7 +93,7 @@ def display_as_type(obj: Any) -> str:
+ 
+     Takes some logic from `typing._type_repr`.
+     """
+-    if isinstance(obj, types.FunctionType):
++    if isinstance(obj, (types.FunctionType, types.BuiltinFunctionType)):
+         return obj.__name__
+     elif obj is ...:
+         return '...'

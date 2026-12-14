@@ -1,0 +1,8 @@
+# Container limits: all capabilities dropped except the five Harbor's root setup steps use (chown, writes into
+# agent-owned folders, switching to the agent user), no new privileges, a process limit.
+services:
+  main:
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 4096

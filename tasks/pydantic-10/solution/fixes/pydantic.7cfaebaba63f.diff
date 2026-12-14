@@ -1,0 +1,17 @@
+diff --git a/pydantic/_internal/_decorators.py b/pydantic/_internal/_decorators.py
+index 66db2184a5036ac6de06ee9ef057a66f8115e2f4..27d41bd47ff5a71634a342789a58226707d884b6 100644
+--- a/pydantic/_internal/_decorators.py
++++ b/pydantic/_internal/_decorators.py
+@@ -178,6 +178,12 @@ class PydanticDescriptorProxy(Generic[ReturnType]):
+ 
+     def _call_wrapped_attr(self, func: Callable[[Any], None], *, name: str) -> PydanticDescriptorProxy[ReturnType]:
+         self.wrapped = getattr(self.wrapped, name)(func)
++        if isinstance(self.wrapped, property):
++            # update ComputedFieldInfo.wrapped_property
++            from ..fields import ComputedFieldInfo
++
++            if isinstance(self.decorator_info, ComputedFieldInfo):
++                self.decorator_info.wrapped_property = self.wrapped
+         return self
+ 
+     def __get__(self, obj: object | None, obj_type: type[object] | None = None) -> PydanticDescriptorProxy[ReturnType]:

@@ -1,0 +1,13 @@
+diff --git a/pydantic/_internal/_model_construction.py b/pydantic/_internal/_model_construction.py
+index 48baa63dfa3cc93641eb76f0394d62e6e69e4850..124a495dde07a0c13519054e5c5708c58e3c5dec 100644
+--- a/pydantic/_internal/_model_construction.py
++++ b/pydantic/_internal/_model_construction.py
+@@ -406,7 +406,7 @@ def inspect_namespace(  # noqa C901
+             isinstance(value, type)
+             and value.__module__ == namespace['__module__']
+             and '__qualname__' in namespace
+-            and value.__qualname__.startswith(namespace['__qualname__'])
++            and value.__qualname__.startswith(f'{namespace["__qualname__"]}.')
+         ):
+             # `value` is a nested type defined in this namespace; don't error
+             continue

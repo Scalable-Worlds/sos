@@ -1,0 +1,18 @@
+diff --git a/pydantic/json_schema.py b/pydantic/json_schema.py
+index ad20d4a0e4c6ebbba11de1102172005ec43c5723..bc7639c4b510edb4d52bb4b521bbf3705f40334e 100644
+--- a/pydantic/json_schema.py
++++ b/pydantic/json_schema.py
+@@ -733,11 +733,10 @@ class GenerateJsonSchema:
+         Returns:
+             The generated JSON schema.
+         """
+-        str_schema = core_schema.str_schema()
++        json_schema: JsonSchemaValue = {'type': 'string'}
+         pattern = self.get_decimal_pattern(schema)
+         if pattern is not None:
+-            str_schema['pattern'] = pattern
+-        json_schema = self.str_schema(str_schema)
++            json_schema['pattern'] = pattern
+         if self.mode == 'validation':
+             multiple_of = schema.get('multiple_of')
+             le = schema.get('le')

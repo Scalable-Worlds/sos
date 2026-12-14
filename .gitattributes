@@ -1,0 +1,2 @@
+# no line-ending conversion anywhere: the tasks hold upstream files byte for byte (some upstream tests use CRLF on purpose)
+* -text

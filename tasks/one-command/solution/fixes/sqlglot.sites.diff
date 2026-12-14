@@ -1,0 +1,220 @@
+--- a/sqlglot/generators/bigquery.py
++++ b/sqlglot/generators/bigquery.py
+@@ -236,7 +236,7 @@
+         self.unsupported(
+             f"{expression.sql_name()} is only supported on an ARRAY_AGG without ORDER BY or LIMIT and with a literal order"
+         )
+-        return self.function(expression.sql_name(), expression.this, expression.expression)
++        return self.func(expression.sql_name(), expression.this, expression.expression)
+ 
+     value = agg.this
+     if isinstance(value, exp.Distinct):
+--- a/sqlglot/generators/clickhouse.py
++++ b/sqlglot/generators/clickhouse.py
+@@ -302,7 +302,7 @@
+         exp.ArrayConcat: rename_func("arrayConcat"),
+         exp.ArrayContains: rename_func("has"),
+         exp.ArrayFilter: lambda self, e: self.func("arrayFilter", e.expression, e.this),
+-        exp.Transform: lambda self, e: self.function("arrayMap", e.expression, e.this),
++        exp.Transform: lambda self, e: self.func("arrayMap", e.expression, e.this),
+         exp.ArrayRemove: remove_from_array_using_filter,
+         exp.ArrayReverse: rename_func("arrayReverse"),
+         exp.ArraySort: _array_sort_sql,
+--- a/sqlglot/generators/databricks.py
++++ b/sqlglot/generators/databricks.py
+@@ -53,7 +53,7 @@
+             exp.CurrentVersion: lambda *_: "CURRENT_VERSION()",
+             exp.DateAdd: date_delta_sql("DATEADD"),
+             exp.DateDiff: date_delta_sql("DATEDIFF"),
+-            exp.DatetimeAdd: lambda self, e: self.function(
++            exp.DatetimeAdd: lambda self, e: self.func(
+                 "TIMESTAMPADD", e.unit, e.expression, e.this
+             ),
+             exp.DatetimeSub: lambda self, e: self.func(
+--- a/sqlglot/generators/doris.py
++++ b/sqlglot/generators/doris.py
+@@ -14,7 +14,7 @@
+ 
+ 
+ def _lag_lead_sql(self, expression: exp.Lag | exp.Lead) -> str:
+-    return self.function(
++    return self.func(
+         "LAG" if isinstance(expression, exp.Lag) else "LEAD",
+         expression.this,
+         expression.args.get("offset") or exp.Literal.number(1),
+--- a/sqlglot/generators/dremio.py
++++ b/sqlglot/generators/dremio.py
+@@ -71,7 +71,7 @@
+         exp.DateAdd: _date_delta_sql("DATE_ADD"),
+         exp.DateSub: _date_delta_sql("DATE_SUB"),
+         exp.GenerateSeries: rename_func("ARRAY_GENERATE_RANGE"),
+-        exp.RegexpSplit: lambda self, e: self.function(
++        exp.RegexpSplit: lambda self, e: self.func(
+             "REGEXP_SPLIT", e.this, e.expression, e.args.get("mode"), e.args.get("limit")
+         ),
+     }
+--- a/sqlglot/generators/drill.py
++++ b/sqlglot/generators/drill.py
+@@ -21,7 +21,7 @@
+     time_format = self.format_time(expression)
+     if time_format == Drill.DATE_FORMAT:
+         return self.sql(exp.cast(this, exp.DType.DATE))
+-    return self.function("TO_DATE", this, time_format)
++    return self.func("TO_DATE", this, time_format)
+ 
+ 
+ class DrillGenerator(generator.Generator):
+--- a/sqlglot/generators/duckdb.py
++++ b/sqlglot/generators/duckdb.py
+@@ -1776,7 +1776,7 @@
+         exp.JSONValueArray: _json_extract_value_array_sql,
+         exp.Lateral: _explode_to_unnest_sql,
+         exp.LogicalOr: lambda self, e: self.func("BOOL_OR", _cast_to_boolean(e.this)),
+-        exp.LogicalAnd: lambda self, e: self.function("BOOL_AND", _cast_to_boolean(e.this)),
++        exp.LogicalAnd: lambda self, e: self.func("BOOL_AND", _cast_to_boolean(e.this)),
+         exp.Select: transforms.preprocess(
+             [connect_by_to_recursive_cte, _seq_to_range_in_generator]
+         ),
+--- a/sqlglot/generators/exasol.py
++++ b/sqlglot/generators/exasol.py
+@@ -25,7 +25,7 @@
+ def _sha2_sql(self: ExasolGenerator, expression: exp.SHA2) -> str:
+     length = expression.text("length")
+     func_name = "HASH_SHA256" if length == "256" else "HASH_SHA512"
+-    return self.function(func_name, expression.this)
++    return self.func(func_name, expression.this)
+ 
+ 
+ def _date_diff_sql(self: ExasolGenerator, expression: exp.DateDiff | exp.TsOrDsDiff) -> str:
+--- a/sqlglot/generators/materialize.py
++++ b/sqlglot/generators/materialize.py
+@@ -38,7 +38,7 @@
+     def arraysize_sql(self, expression: exp.ArraySize) -> str:
+         if not expression.expression:
+             array = self.sql(expression, "this")
+-            length = self.function("COALESCE", self.func("ARRAY_LENGTH", array, "1"), "0")
++            length = self.func("COALESCE", self.func("ARRAY_LENGTH", array, "1"), "0")
+             return f"CASE WHEN {array} IS NULL THEN NULL ELSE {length} END"
+ 
+         return Generator.arraysize_sql(self, expression)
+--- a/sqlglot/generators/oracle.py
++++ b/sqlglot/generators/oracle.py
+@@ -148,7 +148,7 @@
+             return "SYSDATE"
+ 
+         this = expression.this
+-        return self.function("CURRENT_TIMESTAMP", this) if this else "CURRENT_TIMESTAMP"
++        return self.func("CURRENT_TIMESTAMP", this) if this else "CURRENT_TIMESTAMP"
+ 
+     def version_sql(self, expression: exp.Version) -> str:
+         if expression.text("kind") == "AS OF":
+--- a/sqlglot/generators/postgres.py
++++ b/sqlglot/generators/postgres.py
+@@ -122,7 +122,7 @@
+     # date_part_boundary count unit boundary crossings, so the operands are truncated down to the
+     # unit to make the two coincide. WEEK is left out: its start day differs across dialects
+     if expression.args.get("date_part_boundary") and unit in DATE_DIFF_BOUNDARY_UNITS:
+-        end = self.function("DATE_TRUNC", exp.Literal.string(unit), end)
++        end = self.func("DATE_TRUNC", exp.Literal.string(unit), end)
+         start = self.func("DATE_TRUNC", exp.Literal.string(unit), start)
+ 
+     if factor is not None:
+--- a/sqlglot/generators/presto.py
++++ b/sqlglot/generators/presto.py
+@@ -341,7 +341,7 @@
+         exp.ArrayUniqueAgg: rename_func("SET_AGG"),
+         exp.ArraySlice: array_slice_to_slice_sql,
+         exp.AtTimeZone: rename_func("AT_TIMEZONE"),
+-        exp.BitwiseAnd: lambda self, e: self.function("BITWISE_AND", e.this, e.expression),
++        exp.BitwiseAnd: lambda self, e: self.func("BITWISE_AND", e.this, e.expression),
+         exp.BitwiseLeftShift: rename_func("BITWISE_LEFT_SHIFT"),
+         exp.BitwiseNot: lambda self, e: self.func("BITWISE_NOT", e.this),
+         exp.BitwiseOr: lambda self, e: self.func("BITWISE_OR", e.this, e.expression),
+--- a/sqlglot/generators/redshift.py
++++ b/sqlglot/generators/redshift.py
+@@ -88,7 +88,7 @@
+         exp.CurrentUserId: lambda *_: "CURRENT_USER_ID",
+         exp.DateAdd: lambda self, e: self._date_delta_sql(e, "DATEADD"),
+         exp.DateDiff: lambda self, e: self._date_delta_sql(e, "DATEDIFF"),
+-        exp.DistKeyProperty: lambda self, e: self.function("DISTKEY", e.this),
++        exp.DistKeyProperty: lambda self, e: self.func("DISTKEY", e.this),
+         exp.DistStyleProperty: lambda self, e: self.naked_property(e),
+         exp.Explode: lambda self, e: self.explode_sql(e),
+         exp.FarmFingerprint: rename_func("FARMFINGERPRINT64"),
+--- a/sqlglot/generators/singlestore.py
++++ b/sqlglot/generators/singlestore.py
+@@ -47,7 +47,7 @@
+             if k not in (exp.JSONExtractScalar, exp.CurrentDate)
+         },
+         exp.TsOrDsToDate: lambda self, e: (
+-            self.function("TO_DATE", e.this, self.format_time(e))
++            self.func("TO_DATE", e.this, self.format_time(e))
+             if e.args.get("format")
+             else self.func("DATE", e.this)
+         ),
+--- a/sqlglot/generators/snowflake.py
++++ b/sqlglot/generators/snowflake.py
+@@ -68,7 +68,7 @@
+     if "i" not in flag:
+         flag += "i"
+ 
+-    return self.function(
++    return self.func(
+         "REGEXP_LIKE", expression.this, expression.expression, exp.Literal.string(flag)
+     )
+ 
+--- a/sqlglot/generators/spark.py
++++ b/sqlglot/generators/spark.py
+@@ -156,7 +156,7 @@
+             "MICROSECOND",
+         ):
+             amount = expression.expression
+-            return self.function(
++            return self.func(
+                 "TIMESTAMPADD",
+                 unit_to_var(expression),
+                 -amount if isinstance(expression, exp.DateSub) else amount,
+--- a/sqlglot/generators/spark2.py
++++ b/sqlglot/generators/spark2.py
+@@ -67,7 +67,7 @@
+     values = expression.args.get("values")
+ 
+     if not keys or not values:
+-        return self.function("MAP")
++        return self.func("MAP")
+ 
+     return self.func("MAP_FROM_ARRAYS", keys, values)
+ 
+--- a/sqlglot/generators/sqlite.py
++++ b/sqlglot/generators/sqlite.py
+@@ -374,7 +374,7 @@
+         if expression.is_type("datetime", "timestamp", "timestampntz"):
+             return self.func("DATETIME", expression.this)
+         if expression.is_type("time"):
+-            return self.function("TIME", expression.this)
++            return self.func("TIME", expression.this)
+         if expression.is_type("json", "jsonb"):
+             return self.func("JSON", expression.this)
+ 
+--- a/sqlglot/generators/tableau.py
++++ b/sqlglot/generators/tableau.py
+@@ -37,7 +37,7 @@
+     def count_sql(self, expression: exp.Count) -> str:
+         this = expression.this
+         if isinstance(this, exp.Distinct):
+-            return self.function("COUNTD", *this.expressions)
++            return self.func("COUNTD", *this.expressions)
+         return self.func("COUNT", this)
+ 
+     def strposition_sql(self, expression: exp.StrPosition) -> str:
+--- a/sqlglot/generators/teradata.py
++++ b/sqlglot/generators/teradata.py
+@@ -83,7 +83,7 @@
+         exp.Max: max_or_greatest,
+         exp.Min: min_or_least,
+         exp.Pow: lambda self, e: self.binary(e, "**"),
+-        exp.Rand: lambda self, e: self.function("RANDOM", e.args.get("lower"), e.args.get("upper")),
++        exp.Rand: lambda self, e: self.func("RANDOM", e.args.get("lower"), e.args.get("upper")),
+         exp.Select: transforms.preprocess(
+             [transforms.eliminate_distinct_on, transforms.eliminate_semi_and_anti_joins]
+         ),

@@ -1,0 +1,30 @@
+diff --git a/sqlglot/dialects/postgres.py b/sqlglot/dialects/postgres.py
+index 4f9010169ec179755a809071bffb68100eb752c0..f122f47d848253c6bb7640a5b141813b59cda26a 100644
+--- a/sqlglot/dialects/postgres.py
++++ b/sqlglot/dialects/postgres.py
+@@ -119,13 +119,17 @@ class Postgres(Dialect):
+             "BEGIN": TokenType.BEGIN,
+             "BIGSERIAL": TokenType.BIGSERIAL,
+             "CSTRING": TokenType.PSEUDO_TYPE,
++            "DEALLOCATE": TokenType.COMMAND,
+             "DECLARE": TokenType.COMMAND,
++            "DISCARD": TokenType.COMMAND,
+             "DO": TokenType.COMMAND,
+             "EXEC": TokenType.COMMAND,
+             "HSTORE": TokenType.HSTORE,
+             "INT8": TokenType.BIGINT,
++            "LISTEN": TokenType.COMMAND,
+             "MONEY": TokenType.MONEY,
+             "NAME": TokenType.NAME,
++            "NOTIFY": TokenType.COMMAND,
+             "OID": TokenType.OBJECT_IDENTIFIER,
+             "ONLY": TokenType.ONLY,
+             "POINT": TokenType.POINT,
+@@ -136,6 +140,7 @@ class Postgres(Dialect):
+             "SMALLSERIAL": TokenType.SMALLSERIAL,
+             "TEMP": TokenType.TEMPORARY,
+             "TYPE": TokenType.TYPE,
++            "UNLISTEN": TokenType.COMMAND,
+             "REGCLASS": TokenType.OBJECT_IDENTIFIER,
+             "REGCOLLATION": TokenType.OBJECT_IDENTIFIER,
+             "REGCONFIG": TokenType.OBJECT_IDENTIFIER,

@@ -1,0 +1,17 @@
+diff --git a/astroid/brain/brain_typing.py b/astroid/brain/brain_typing.py
+index 5f79a1e28648422ccdcfaf9520230dbbbb3bfd53..b94eee189022f29c94e1db92b7a115d9f0831c1a 100644
+--- a/astroid/brain/brain_typing.py
++++ b/astroid/brain/brain_typing.py
+@@ -329,7 +329,11 @@ def infer_typing_alias(
+         class_def.postinit(bases=[res], body=[], decorators=None)
+ 
+     maybe_type_var = node.args[1]
+-    if isinstance(maybe_type_var, nodes.Const) and maybe_type_var.value > 0:
++    if (
++        isinstance(maybe_type_var, nodes.Const)
++        and isinstance(maybe_type_var.value, int)
++        and maybe_type_var.value > 0
++    ):
+         # If typing alias is subscriptable, add `__class_getitem__` to ClassDef
+         func_to_add = _extract_single_node(CLASS_GETITEM_TEMPLATE)
+         class_def.locals["__class_getitem__"] = [func_to_add]

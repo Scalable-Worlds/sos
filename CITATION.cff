@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use sos in your research or evaluations, please cite our paper."
+title: "sos"
+type: dataset
+version: "1.0.0"
+url: "https://github.com/Scalable-Worlds/sos"
+repository-code: "https://github.com/Scalable-Worlds/sos"
+license: MIT
+authors:
+  - name: "Scalable Worlds"
+    email: "contact@scalableworlds.ai"
+preferred-citation:
+  type: report
+  title: "Solo or Spawn: Do Coding Agents Delegate When It Pays Off?"
+  authors:
+    - family-names: "Yuan"
+      given-names: "Xingdi"
+      affiliation: "Scalable Worlds"
+    - family-names: "Shi"
+      given-names: "Zhengyan"
+      affiliation: "Scalable Worlds"
+  year: 2026
+  month: 12
+  institution:
+    name: "Scalable Worlds"
+  url: "https://scalableworlds.ai/blog/sos/paper.pdf"
